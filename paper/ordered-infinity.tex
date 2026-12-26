@@ -1,0 +1,601 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=26mm,bottom=28mm,headheight=15pt]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,xcolor,fancyhdr}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdftitle={Square products from bounded blocks in prescribed order},pdfauthor={Iulian Robert Andrei}}
+\definecolor{ink}{HTML}{123547}
+\definecolor{accent}{HTML}{096960}
+\definecolor{teal}{HTML}{096960}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\color{ink}\textsc{Ordered blocks and square classes}}
+\fancyhead[R]{\small\color{ink}Iulian Robert Andrei}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\Z}{\mathbb Z}
+\newcommand{\N}{\mathbb N}
+\newcommand{\sep}{\enspace$\cdot$\enspace}
+\newcommand{\Sref}[1]{\S\ref{#1}}
+\setlength{\parskip}{3pt plus 0.9pt minus 0.8pt}
+\setlength{\parindent}{1.15em}
+\setlength{\emergencystretch}{1.6em}
+\renewcommand{\arraystretch}{1.12}
+\allowdisplaybreaks
+\raggedbottom
+\newcommand{\Q}{\mathbb Q}
+\newcommand{\R}{\mathbb R}
+\newcommand{\C}{\mathbb C}
+\DeclareMathOperator{\rad}{rad}
+\DeclareMathOperator{\ord}{ord}
+\DeclareMathOperator{\divi}{div}
+\DeclareMathOperator{\Pic}{Pic}
+\DeclareMathOperator{\Jac}{Jac}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\F}{\mathbb F}
+\newcommand{\A}{\mathbb A}
+\newcommand{\ol}{\overline}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+\newtheorem{definition}[theorem]{Definition}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\widowpenalty=10000 \clubpenalty=10000
+\begin{document}
+\thispagestyle{plain}
+\noindent{\small\sffamily\color{accent}\textbf{NUMBER THEORY}\hfill 26 December 2026}\par
+\vspace{2pt}\hrule height .6pt
+\vspace{12pt}
+{\raggedright\LARGE\bfseries\color{ink}Square products from bounded blocks in prescribed order\par}
+\vspace{10pt}
+\noindent{\large Iulian Robert Andrei}\par
+\noindent{\small Independent researcher, Bucharest, Romania\\
+\href{mailto:andreiiulianrobert@gmail.com}{andreiiulianrobert@gmail.com}\sep
+\href{https://github.com/IulianRobert94}{github.com/IulianRobert94}}\par
+\vspace{12pt}
+
+
+\noindent\textbf{Abstract.}
+For each $L$ there is an $R$ such that every word of at least $R$
+positive integers bounded by $L$ occurs, in its given order, as the
+lengths of disjoint blocks of consecutive positive integers with square
+product. The least entry can be arbitrarily large, and one can prescribe
+the square class of the product. We construct affine blocks, use linear
+algebra over $\mathbb F_2$ to pair their nonconstant factors, and adjust
+the square class with a Pell equation. The threshold is very large.
+The full theorem has been verified in Lean.
+
+\section{The ordered question}
+
+Put $F_k(n)=\prod_{i=0}^{k-1}(n+i)$. Ulas \cite{U} conjectured that for
+fixed $k$ and all sufficiently large fixed $r$, there are infinitely
+many collections of $r$ disjoint length-$k$ blocks with square
+product. Bennett and van Luijk \cite[PDF pp.~1--2]{BL} describe a
+stronger suggestion with the threshold depending only on the maximum
+length. We impose their spatial inequalities in the order given.
+
+\begin{theorem}\label{main}
+For every integer $L\ge1$ there is an $R=R(L)$ with the following
+property. For any $r\ge R$, any word $(k_1,\ldots,k_r)$ with
+$1\le k_i\le L$, and any integers $D\ge1$, $H\ge0$, there are
+positive integers $n_1,\ldots,n_r,y$ such that
+\[
+ H<n_1,\qquad n_i+k_i\le n_{i+1}\quad(i<r),\qquad
+ D\prod_{i=1}^{r}F_{k_i}(n_i)=y^2.
+\]
+\end{theorem}
+
+In particular the infinitely many solutions can be taken successively
+above all preceding ones. Earlier results for particular lengths
+include \cite{U,BB,BL}. Davis \cite{D} gives proofs for common lengths
+and for multisets of bounded lengths, explicitly setting aside the
+problem of prescribed order. Our proof uses a different finite
+construction. It does not bear on the opposite regime of a fixed
+number of blocks with all lengths tending to infinity.
+
+\subsection*{Outline}
+
+Read a word backwards, so we place its last blocks first, starting
+from the largest entries. Each occupied position will have the form
+\[
+ \frac{T}{d}+b=\frac{T+db}{d},\quad
+ d\in\Q_{>0},\quad b\in\Z_{\ge0},
+\]
+where $T$ will be large and suitably divisible. Thus rows are read in
+order of increasing $d$, and within each row the offsets $b$ decrease.
+We aim to use each positive label $db$ an even number of times.
+The offset zero is treated separately. We will also be able to leave
+a chosen positive label unpaired when required by the square class.
+
+A cell is a fixed interval of offsets in a row. Its placements give
+vectors of label parities. The local argument in \Sref{local} produces
+many possible differences of these vectors regardless of the order
+of the word inside a cell. In \Sref{select} we arrange for those
+differences to suffice globally. The main obstacle is that some
+cells require subwords of total length divisible by a fixed modulus.
+In \Sref{order} we interleave copies of two finite arrangements to
+bound every run of such cells. The final sections assign the word and
+adjust the square class.
+
+\section{What can be changed inside a cell}\label{local}
+
+Throughout, vectors of parities are over $\F_2$, with $e_x$ denoting
+a unit vector indexed by a label $x$. Set
+\[
+ P=2\operatorname{lcm}(1,\ldots,L),\qquad t_0=LP.
+\]
+For a cell $I$ in row $d$ define
+\[
+ V(d,I)=\left\langle e_{d(b+P)}-e_{db}: b,b+P\in I\right\rangle .
+\]
+All offsets in ordinary cells are positive. Membership in $V(d,I)$
+for a vector supported on the cell labels is equivalent to even
+parity in each residue class of $b$ modulo $P$. Indeed consecutive
+differences along a chain generate the subspace of even parity on
+that chain.
+
+\begin{lemma}\label{cell}
+Let $C$ be a positive integer and let $I$ have size
+$W\ge 100(C+P)^2$. Prescribe at least $t_0$ blocks of lengths at most
+$L$, in any order, with total length $n\le C$. Consider either
+\begin{enumerate}
+\item all disjoint placements of the blocks inside $I$ in that order, or
+\item when $2P\mid n$, only placements with even occupancy in each
+residue class modulo $P$.
+\end{enumerate}
+In both cases the placements exist and the differences of their
+vectors $\sum e_{db}$, summed over occupied offsets, span a space
+containing $V(d,I)$.
+\end{lemma}
+
+\begin{proof}
+For the proof use increasing offsets, reversing the word if necessary.
+Translate the offsets to $1,\ldots,W$. A packed placement, with no gaps
+between blocks, is allowed in both cases. Let $f(x)\in\F_2$ be the
+value of a linear functional on the unit vector at local position $x$.
+Suppose the functional is constant on the allowed placements.
+It suffices to prove
+\[
+ g(x)=f(x+P)-f(x)=0\qquad(1\le x\le W-P).
+\]
+Fix a block of length $k$ with total preceding length $a$.
+Pack the entire word starting at $x-a$, inserting a single gap of
+length $P$ either just before or just after this block. Only the block
+moves, and residues are preserved. Therefore
+\begin{equation}\label{window}
+ \sum_{j=0}^{k-1}g(x+j)=0
+ \qquad(a+1\le x\le W-n+a-P+1).
+\end{equation}
+Subtracting consecutive identities gives $g(x+k)=g(x)$ for the same
+range with its last point removed. Equivalently
+$\delta_k(x)=f(x+k)-f(x)$ satisfies $\delta_k(x+P)=\delta_k(x)$ there.
+In particular $\delta_k$ is periodic with step $P$ on
+$[C+1,W-C-P]$.
+
+Some length $k$ occurs at least $P$ times. Mark $P/k$ of these blocks
+in order and fix any $z\in[2C+P,3C+2P]$. Give the marked blocks
+starting residues $z,z+k,\ldots,z+P-k$ modulo $P$. Give the unmarked
+blocks the starting residues they would have if packed consecutively
+without the marked ones. These specifications can be realized well
+inside $[C+1,W-C-P]$, by placing the blocks successively at the first
+permitted residue with a gap of at least one after each. This uses
+at most $C+(P+1)C$ positions. Moving all marked blocks one step to
+the right is also permitted. In the second case the unmarked blocks
+cover each residue $(n-P)/P$ times and the marked blocks cover each
+once, both before and after the shift. The total is even.
+
+Using periodicity of $\delta_k$ at the marked starts, constancy gives
+\[
+ 0=\sum_{j=0}^{P/k-1}\delta_k(z+jk)=f(z+P)-f(z).
+\]
+This central interval of zeros of $g$ contains at least $L$ consecutive
+positions. For the first block, \eqref{window} propagates these zeros
+all the way to the left by $g(x+k)=g(x)$. For the last block the
+same relation propagates them to the right, up to $W-P$. This proves
+the lemma.
+\end{proof}
+
+We will use the following elementary vector selection principle.
+
+\begin{lemma}\label{rado}
+Let $G$ be a finite-dimensional vector space and let $A_i\subseteq G$
+be finitely many sets. Suppose for each proper subspace $U<G$,
+\begin{equation}\label{rank}
+ \#\{i:A_i\not\subseteq U\}\ge\dim G-\dim U.
+\end{equation}
+One can select a basis of $G$ from distinct sets, one vector from each
+selected set.
+\end{lemma}
+
+\begin{proof}
+Induct on dimension. If equality holds at some nonzero proper $U$,
+use the sets not contained in $U$ in the quotient $G/U$, where
+\eqref{rank} follows by taking preimages. For the remaining sets in
+$U$, subtract the equality from the condition at each proper subspace
+of $U$. The two inductive selections combine to a basis. Otherwise
+choose any nonzero vector from a set, omit that set and pass to the
+quotient by its line. For each proper subspace of this quotient the
+preimage is nonzero, so strictness allows the loss of one set.
+Dimension zero is immediate.
+\end{proof}
+
+\section{Two arrangements with the same surviving cells}\label{select}
+
+We now fix all size parameters. Write
+\[
+ M=1+\nu_2(P),\quad K=16M,\quad
+ B=(8PK+1)t_0,\quad C=LB.
+\]
+Every cell will receive at most $B$ blocks, hence at most $C$ entries.
+Use two ratios
+\[
+ r_+=(P+1)/P,\qquad r_-=(P-1)/P.
+\]
+Choose $K$ disjoint integer intervals
+\[
+ I_j=[A_j,4(C+1)A_j]\cap\Z,\qquad j=1,\ldots,K,
+\]
+in increasing order, with $A_1$ sufficiently large. In particular
+$A_1>C$, the width bound in Lemma~\ref{cell} holds, and for each $j$
+there are two multiples $u_{j,0},u_{j,1}$ of $P$ in $[A_j,2A_j]$ with
+\[
+ \nu_2(u_{j,i})\equiv i\pmod M,\qquad i=0,1.
+\]
+This follows by fixing suitable valuations at least $\nu_2(P)$
+and using the odd part of $P$. Thus
+$u_{j,i}h\in I_j$ for $1\le h\le C$.
+
+There is a finite nonempty set $\mathcal D$ of positive integers,
+each with $\nu_2(d)\equiv0\bmod M$, such that the two sets of labels
+\[
+ E_\sigma=\{db,\ r_\sigma db:
+       d\in\mathcal D,\ b\in \textstyle\bigcup_j I_j\},
+       \qquad \sigma\in\{+,-\},
+\]
+each have cardinality at most $2M|\mathcal D|$. To see this take all
+primes through the upper end of $I_K$, and let $\mathcal D$ consist
+of products of their powers with exponents in $[0,H_0)$ subject to
+the stated restriction at $2$. Multiplication by any of the finitely
+many $b$ or $r_\sigma b$ shifts each exponent by a bounded integer,
+possibly negative, and introduces no other primes. For $s$ primes the
+number of possibilities is at most $(H_0+O(1))^s$, whereas
+$|\mathcal D|\ge H_0^s/M$ for integral $H_0$. Take $H_0$ sufficiently
+large after the intervals are fixed.
+
+In arrangement $\sigma$, each index $(d,j)$ gives two cells, one in
+the primary row $d$ and one in the companion row $r_\sigma d$,
+both using $I_j$. All row denominators within this arrangement are
+distinct: the two kinds have different valuations modulo $M$.
+We keep or delete an index simultaneously in both arrangements.
+Write $G_\sigma\le\F_2^{E_\sigma}$ for the sum of the spaces $V$
+of all individual cells currently kept in arrangement $\sigma$.
+
+\begin{lemma}\label{prune}
+One can keep a nonempty set of indices such that every remaining $d$
+has more than $K/2$ indices, and in each arrangement
+\[
+ \#\{\text{individual cells with } V\not\subseteq U\}
+ \ge \dim G_\sigma-\dim U\qquad(U<G_\sigma).
+\]
+\end{lemma}
+
+\begin{proof}
+Whenever this fails, delete all indices having at least one offending
+cell in that arrangement. The number of indices deleted is less
+than the drop guaranteed in $\dim G_\sigma$, since the new space is
+contained in $U$. Neither dimension ever increases. If a row is left
+with at most $K/2$ indices, discard all of them. These extra discards
+cost no more than the direct deletions in that row. Thus total
+deletions are at most
+$2(|E_+|+|E_-|)\le8M|\mathcal D|<K|\mathcal D|$.
+Every failure deletes something by the definition of $G_\sigma$,
+so the procedure terminates.
+\end{proof}
+
+For a kept index $(d,j)$ all the label vectors of its primary cell have
+the same image in $\F_2^{E_\sigma}/G_\sigma$. Indeed those in one
+residue class of offsets already agree. In each residue class modulo
+$P$ choose $b\in[2A_j,3A_j]$ divisible by $P+1$ for the plus sign or
+by $P-1$ for the minus sign. This is possible by coprimality. Then
+$b/r_\sigma$ is a multiple of $P$ inside $I_j$, and
+$d b=(r_\sigma d)(b/r_\sigma)$. All the corresponding companion
+vectors agree in the quotient. Denote the common primary image by
+$w_{d,j}$, suppressing the sign.
+
+\subsection*{One freely usable cell per primary row}
+
+For each remaining $d$ we mark one kept index $j(d)$ and one of its
+two multipliers $u(d)=u_{j(d),i}$ so that all $d u(d)$ are distinct.
+Indeed each $d$ has at least $K+2$ candidate products. A given product
+can arise from at most $K$ rows, since its valuation modulo $M$ fixes
+$i$, leaving at most one $d$ for each $j$. For any nonempty family of
+rows the number of available products therefore strictly exceeds
+the number of rows. By the marriage theorem we can make distinct
+choices even after prescribing the choice for one row, since each
+other family then loses at most one product. For the smallest remaining
+$d$ prescribe its largest kept $j$, the first cell in that row when
+read backwards.
+
+Call the marked primary cell free. Add one auxiliary cell for each
+remaining $d$ with denominator $d u(d)$ and reserved offsets
+$0,\ldots,C$. It too is free. If an auxiliary cell has the same
+denominator as an ordinary row, the offsets are disjoint and it is
+read after that row. All other cells, including all companion cells,
+are constrained. Their assigned words will have length sum divisible
+by $2P$. The purpose of the auxiliary cell is that
+\begin{equation}\label{pivot}
+ e_{d u(d) h}\equiv w_{d,j(d)}\pmod {G_\sigma}
+ \quad(1\le h\le C),
+\end{equation}
+where the congruence denotes equality of images in the quotient.
+By occupying or avoiding offset zero we will be able to adjust the
+parity contribution of its marked primary cell.
+
+\section{Bounding the gaps between free cells}\label{order}
+
+We take finitely many copies of these two arrangements, multiplying
+all denominators within a copy by a common positive rational factor.
+Interleaving is allowed. Label identities inside each copy are
+preserved, and each copy will solve its own parity constraints.
+
+\begin{lemma}\label{interleave}
+The copies and factors can be chosen so that in the backward order
+the first cell is free and every string of consecutive constrained
+cells has length at most $4K$.
+\end{lemma}
+
+\begin{proof}
+First ignore the auxiliary cells. Write $a=\log r_+>0$ and
+$b=-\log r_->0$. The ratio $a/b$ is irrational: a relation
+$r_+^v=r_-^{-w}$ for positive integers $v,w$ is impossible at the
+prime $2$. Take $s_i$ to be $ia$ reduced to $[0,a+b)$ modulo $a+b$.
+Then $s_{i+1}-s_i$ is $a$ or $-b$, and $\exp(s_i)$ is rational.
+Choose $N\ge1$ with $s_N>0$ smaller than every positive difference
+between logarithms of remaining primary denominators. Such arbitrarily
+small positive $s_N$ exist by irrational rotation. For example, take
+two close fractional parts. If their difference in forward time is
+a small negative step, repeat that step until the first return just
+above zero.
+
+Take copies $i=0,\ldots,N-1$ with multiplier $\exp(s_i)$, choosing the
+sign in each so that its companion denominators are $\exp(s_{i+1})d$.
+Thus every companion row except those of the final copy has exactly
+the denominator of the next copy's corresponding primary row.
+Perturb all multipliers to $\exp(s_i)\theta^i$ with rational $\theta<1$
+sufficiently close to one. This preserves every strict comparison and
+orders equal denominators from different copies by decreasing copy
+index. In particular, each nonfinal companion row is immediately
+preceded by its matching primary row. No other row can intervene:
+in each of the two consecutive copies the denominator before
+perturbation was unique.
+
+A final companion row with original denominator $\exp(s_N)d$ has
+the initial primary row $d$ strictly before it, and there is no
+other final companion between these two rows, by the choice of $s_N$.
+Consequently the first row is primary and no three successive rows
+are companions. Each primary row contains a free cell and each row
+has at most $K$ cells. The first row uses the smallest remaining
+primary denominator of its copy, so its first cell is free. Between
+free cells there can be at most $2(K-1)+2K$ constrained cells, and
+the final string satisfies the same bound. Reinserting the auxiliary
+cells cannot increase any such string. The perturbation can also
+preserve their strict comparisons, so denominators from different
+copies are distinct, including the auxiliary ones.
+\end{proof}
+
+\section{Assigning the word and pairing the labels}\label{assign}
+
+The construction so far depends only on $L$. Let $J$ be the number of
+cells including the auxiliary ones in all copies and put $R=JB$.
+Read the original word backwards from its last letter. A free cell
+and the following $h\le4K$ constrained cells can be assigned successive
+pieces of this word as follows. Consider the cumulative sums of the
+next letters at positions
+\[
+ t_0,\,2t_0,\,\ldots,\,(2Ph+1)t_0 .
+\]
+Among these sums $h+1$ agree modulo $2P$. Use the first selected cut
+for the end of the free piece and the other selected cuts for the ends
+of the constrained pieces. Each piece contains between $t_0$ and $B$
+letters, each constrained piece has total divisible by $2P$, and
+no cut requires looking ahead more than $B$ letters. Repeating this
+for all free cells uses a suffix of the word if $r\ge R$.
+
+For an occupied site with offset $b>0$ in a copy use the label
+$d b$ with $d$ the denominator \emph{before} multiplication by the
+copy factor. An offset zero contributes no vector. We now show that
+we can prescribe the total label vector in each copy to be zero.
+In any one copy we may alternatively prescribe $e_q$ for one positive
+label $q$ of one of its marked primary cells.
+
+Fix a copy and work modulo $G_\sigma$. The constrained cells use the
+second option of Lemma~\ref{cell}, so their vectors lie in their own
+spaces $V$. If a marked primary cell has $s$ occupied entries, it
+contributes $s\,w_{d,j(d)}$ in the quotient regardless of placement.
+In its auxiliary cell, with $h$ occupied entries, pack the assigned
+blocks on either $1,\ldots,h$ or $0,\ldots,h-1$. These give quotient
+contributions $h\,w_{d,j(d)}$ or $(h-1)w_{d,j(d)}$ by \eqref{pivot}.
+Choose to cancel each marked contribution, or to leave one copy of
+the corresponding $w_{d,j(d)}$ where $e_q$ is required. This fixes
+the auxiliary placements. Every remaining choice now has the desired
+total vector modulo $G_\sigma$.
+
+For each ordinary cell take the set of differences of its permitted
+placement vectors. These differences lie in $G_\sigma$ and their span
+contains the cell's space $V$, by Lemma~\ref{cell}. Lemmas~\ref{prune}
+and~\ref{rado} give a basis of $G_\sigma$ consisting of differences
+from distinct cells. In each selected cell use the two placements
+giving its basis vector as alternatives. Fix all other placements.
+Independently switching between the two alternatives adds arbitrary
+subsets of a basis, hence achieves the desired vector exactly over
+$\F_2$. This works separately in every copy. Accidental equality of
+labels from different copies cannot affect the resulting parity
+identity.
+
+\section{Completion by a square or a Pell equation}\label{pell}
+
+Place any unused initial blocks of the original word consecutively
+above $H$, and let $D'$ be $D$ times their product. In the suffix
+write $a$ for a row denominator after scaling, and $s_a$ for the
+total number of entries assigned to it, including any auxiliary
+entries. The assignments determine
+\[
+ S=\sum_a s_a,\qquad A=D'\prod_a a^{-s_a}\in\Q_{>0}
+\]
+before the placements or their parity target are chosen. Let $d_0$
+be the positive squarefree integer in the square class of $A$.
+Choose $Q$ divisible by the numerator of every $a$ in lowest terms.
+For $T$ any sufficiently large positive multiple of $Q$, all
+$T/a+b$ are integers in the required order, above the prefix and
+$H$. Within a row this follows by the disjoint offset placement.
+Between distinct rows it follows from the strict order of the slopes
+and bounded offsets. Thus it remains to choose the parity target and
+arbitrarily large such $T$ so that
+\[
+ A\prod_{\text{occupied suffix sites}}(T+ab)
+\]
+is a rational square. This number is an integer, so its square root
+will be integral.
+
+If $S$ is odd, use zero parity targets in all copies. Every positive
+label has even multiplicity, hence the number of zero offsets is odd.
+Take $T=d_0(Qj)^2$ for arbitrarily large integers $j$, making $AT$ a
+square. If $S$ is even and $d_0=1$, the same zero targets already
+suffice for any admissible $T$.
+
+In the remaining case $S$ is even and $d_0>1$. Request the single
+unpaired label in one marked primary cell as in \Sref{assign}, and
+let $q_0=u/v>0$ denote its scaled value in lowest terms. This leaves
+an odd number of zero offsets, so we need $AT(T+q_0)$ square.
+Take positive solutions of
+\[
+ X^2-d_0Y^2=1,\qquad X\equiv1\pmod{2vQ}.
+\]
+Such solutions with unbounded $X$ follow by taking powers of a
+nontrivial Pell unit: its reduction is a unit of a finite ring, so
+a positive power is one there. Set $T=q_0(X-1)/2$. It is a multiple
+of $Q$ and
+\[
+ T(T+q_0)=d_0(q_0Y/2)^2.
+\]
+This completes the proof of Theorem~\ref{main}.
+
+For completeness, existence of a nontrivial Pell unit here follows
+from the elementary pigeonhole approximation
+$|x-y\sqrt{d_0}|\le1/y$ for infinitely many positive integer pairs.
+Indeed, partition the fractional parts of $j\sqrt{d_0}$,
+$0\le j\le N$, into $N$ equal intervals and take differences.
+Irrationality forces the resulting denominators to be unbounded.
+The nonzero integers $x^2-d_0y^2$ are bounded, so infinitely many
+have the same norm $c$ and the same two coordinates modulo $|c|$.
+The ratio of two corresponding $x+y\sqrt{d_0}$, larger over smaller,
+belongs to $\Z[\sqrt{d_0}]$ by multiplying by the conjugate, and has
+norm one and value greater than one.
+
+\section{Independent verification of the full statement}
+
+The file \texttt{OrderedInfinity.lean} contains the proof of
+Theorem~\ref{main}. In the namespace \texttt{OrderedCells}, the
+theorem \texttt{ordered\_square\_classes} asserts the uniform
+height and twist statement, and \texttt{ordered\_infinity} asserts
+infinitude of the set of starting vectors. The lengths are indexed
+by \texttt{Fin r}. The order condition is imposed for every pair
+$i<j$, and the equality is written as two finite products and a
+positive square. Both proofs use Lean 4.36 and Mathlib. The command
+\texttt{\#print axioms} returns only \texttt{propext},
+\texttt{Classical.choice} and \texttt{Quot.sound}.
+
+We record the main differences in the formal proof so that the
+files can be read alongside the paper. All size choices below are
+made before the word is given.
+
+\paragraph{Finite labels.}
+The files \texttt{LocalSpan} and \texttt{ShortLabels} take $P=2L!$
+at the final application. For local moves one can put a selected
+subword of total length $P$ together, shift it by one and restore
+the prescribed order by translating the $i$th block by $i(C+2)P$.
+Sliding a gap of length $P$ then proves the same span assertion
+directly. The width used is at least $10(C+P+1)+C(C+2)P$.
+
+Take $K=16(P+1)^2+2$ and the same formulas for $B,C$ as above.
+Use primary denominators $dP$ and companion denominators $dQ$
+with $Q\in\{1,P+1\}$. In each interval starting at $A$ take
+$4(C+P+1)A$ sites, where $A$ is a sufficiently large multiple of
+$P$. In particular $Q(A+r)$ and $P(A+r)$ lie in the interval for
+$0\le r<P$, so the primary residue $r$ links to companion residue
+zero. Choose $U$ larger than $P+1$ times all ordinary offsets.
+The sets
+\[
+ E_h=\left\{\prod_{i=1}^{U}i^{a_i}:0\le a_i\le h\right\}
+\]
+satisfy $|E_h|\le(h+1)^U$. For some $h$ one has
+$|E_{h+1}|\le2|E_h|$. Take a maximal subset of $E_h$ in which
+distinct elements cannot have ratio $a/b$ with $1\le a,b\le P+1$.
+It contains at least $|E_h|/(P+1)^2$ elements. Their ordinary
+labels all belong to $E_{h+1}$. These bounds suffice for simultaneous
+pruning. The two auxiliary options at level $j$ are now
+$dP A_j$ and $2dP A_j$, distinct across rows for fixed $j$.
+
+\paragraph{Integer scales.}
+The files \texttt{ReturnWord} through \texttt{FreeGaps} implement
+the interleaving by integer arithmetic. For $K_0=\max d$ choose
+$0<a\le N$ with
+\[
+ 1< (P+1)^a/P^N < 1+1/K_0.
+\]
+To see this, divide $(P+1)^n$ by the largest power of $P$ not
+exceeding it. Two resulting values lie in the same interval of
+width $1/K_0$ in $[1,P)$. Their ratio, later over earlier, is of
+the required form with $a\le N$, and cannot equal one by coprimality.
+If the ratio $t$ is below one, the last term above one in the
+sequence $((P+1)/P)t^m$ is at most $1/t<1+1/K_0$.
+The unperturbed scales are $x_i=(P+1)^{\min(i,a)}P^{N-i}$.
+Multiplication by $M'-i$ for sufficiently large integral $M'$
+breaks ties in decreasing copy order. The proof of the gap bound
+uses four classes in any string containing no free cell. These are
+the primary cells on either side of their mark and the companions
+of final and nonfinal copies. Each class can use at most one row,
+as intervening marks would break the string.
+
+\paragraph{Square classes.}
+In \texttt{Realize} one may prescribe any subset of the marked
+residue images, choosing the unit vector at companion offset $A_j$
+as its representative. In particular a single exceptional label is
+available. The file \texttt{SquareClass} multiplies every numerator
+factor $T+ab$ by $T$. Offset zero then supplies a square, so the
+same parity calculation works with integer products. For the
+remaining Pell step take a positive nonsquare integer $D_1$ in the
+required class and write $c$ for the exceptional scaled label.
+Taking $X^2-M^2D_1Y^2=1$ with $Y>0$ and $M$ an arbitrarily large
+multiple of all denominators gives $T=cM^2D_1Y^2$ and $T+c=cX^2$.
+The files \texttt{Place} and \texttt{Reassemble} verify separation,
+the restoration of the prescribed index order and the full product.
+
+\section*{Acknowledgements}
+
+OpenAI Codex was used as a research, proof and writing tool.
+No computational search or unproved number-theoretic hypothesis
+is used.
+
+\begin{thebibliography}{9}
+
+\bibitem{BB} M. Bauer and M.~A. Bennett.
+\href{https://personal.math.ubc.ca/~bennett/Erdos-Graham.pdf}{On a question of Erd\H os and Graham}.
+
+\bibitem{BL} M.~A. Bennett and R. van Luijk.
+\href{https://personal.math.ubc.ca/~bennett/BeVL-Oct18-2011b.pdf}{Squares from blocks of consecutive integers:
+a problem of Erd\H os and Graham}, PDF pp.~1--2, equations (1) and (2) and discussion above Theorem~1.1.
+
+\bibitem{D} C. Davis. \href{https://itsdavis.com/solved-conjectures/results/ulas-disjoint-square-blocks/proof/}{Ulas's conjecture on products of disjoint blocks}
+and \href{https://itsdavis.com/solved-conjectures/results/ulas-disjoint-square-blocks/mixed-lengths/}{Squares from blocks of bounded mixed lengths},
+\href{https://itsdavis.com/}{Solved Conjectures}, accessed 26 December 2026.
+
+\bibitem{U} M. Ulas.
+\href{https://www.e-periodica.ch/view/ens-001/2005/51/417}{On products of disjoint blocks of consecutive integers}.
+\emph{L'Enseignement Math\'ematique} \textbf{51} (2005), 331--334,
+Conjecture~4, p.~333.
+
+\end{thebibliography}
+\end{document}
